@@ -1,0 +1,31 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "CUDA: neural_network",
+            "type": "cuda-gdb",
+            "request": "launch",
+            "debuggerPath": "/usr/local/cuda-13.4/bin/cuda-gdb",
+            "program": "${workspaceFolder}/src/neural_network",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "breakOnLaunch": false,
+            "onAPIError": "stop",
+            "preLaunchTask": "CUDA: nvcc build neural_network"
+        },
+        {
+            "name": "CUDA: debug active .cu file",
+            "type": "cuda-gdb",
+            "request": "launch",
+            "debuggerPath": "/usr/local/cuda-13.4/bin/cuda-gdb",
+            "program": "${fileDirname}/${fileBasenameNoExtension}",
+            "args": [],
+            "cwd": "${fileDirname}",
+            "stopAtEntry": false,
+            "breakOnLaunch": false,
+            "onAPIError": "stop",
+            "preLaunchTask": "CUDA: nvcc build active file"
+        }
+    ]
+}
