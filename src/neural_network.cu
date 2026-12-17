@@ -1,4 +1,6 @@
 #include "tensor.cuh"
+#include "plots.cuh"
+
 
 class Neuron
 {
@@ -14,6 +16,16 @@ class Neuron
             this->weights = Tensor(num_inputs);
             this->activations = Tensor(num_inputs);
         }
+};
+
+// Device-side recording buffers: the kernel writes one row per training step,
+// the host copies them back and plots them.
+struct TrainLog
+{
+    Tensor x, y, prediction, loss, weight;
+
+    TrainLog() = default;
+    TrainLog(int n) : x(n), y(n), prediction(n), loss(n), weight(n) {}
 };
 
 __device__ float power(float base, int exponent)
@@ -33,12 +45,10 @@ __device__ float loss_function(float prediction, float actual)
 
 }
 
-__global__ void train(Neuron node)
+__global__ void train(Neuron node, TrainLog log, int epochs, int dataset)
 {
 
-    int epochs = 1;
-    int linear_dataset = 10;
-    float learning_rate = 0.1;
+    float learning_rate = 0.01;
     float init_value = 0.5;
 
     node.weights.data[0] = init_value;
@@ -46,7 +56,7 @@ __global__ void train(Neuron node)
 
     for (int epoch = 0; epoch < epochs; epoch++)
     {
-        for (int i = 1; i <= linear_dataset; i++)
+        for (int i = 1; i <= dataset; i++)
         {
             //Function to Approximate F(x)
             float x = i;
@@ -65,30 +75,61 @@ __global__ void train(Neuron node)
             if (true || gradient > 0.0)
             {
                 printf("___________________________________________________________________\n");
-                printf("Epoch %d, x = %f, y = %f\n", epoch, x, y);
+                printf("Epoch %d, Step %d | x = %f, y = %f\n", epoch, i, x, y);
                 printf("Prediction = %f, Loss = %f\n", prediction, loss);
                 printf("Grad = %f\n", gradient);
                 printf("New Weight = Old Weight + Update\n %f = %f + %f\n", node.weights.data[0], node.weights.data[0] - update, update);
                 // display(node.weights);
                 printf("___________________________________________________________________\n");
 
+                // --- plot data: same values as the printfs above ---
+                int step = epoch * dataset + (i - 1);
+                log.x.data[step]          = x;
+                log.y.data[step]          = y;
+                log.prediction.data[step] = prediction;
+                log.loss.data[step]       = loss;
+                log.weight.data[step]     = node.weights.data[0] - update;
             }
 
         }
 
     }
-
-    
-
-
 }
+
+
 
 int main()
 {
+    int epochs = 1;
+    int dataset = 10;
+
+    const int STEPS = epochs * dataset; // epochs * dataset, must match the kernel
 
     Neuron node = Neuron(1);
-    train<<<1,1>>>(node);
+    TrainLog log = TrainLog(STEPS);
+    train<<<1,1>>>(node, log, epochs, dataset);
     cudaDeviceSynchronize();
-    
+
+    // Managed memory: the kernel's buffers are already readable here, no copy.
+    // show_charts("Training", 
+    // {
+    //     { "Function", "x", "f(x)", 
+    //         {
+    //             { "original  f(x) = x", log.y.data,         STEPS, log.x.data },
+    //             { "approximated  w*x", log.prediction.data, STEPS, log.x.data },
+    //         }
+    //     },
+    //     { "Loss per step", "step", "loss", 
+    //         {
+    //             { "loss", log.loss.data, STEPS },
+    //         }, 
+    //         true 
+    //     },                                  // log_y
+    //     { "Weight per step", "step", "w", 
+    //         {
+    //             { "w", log.weight.data, STEPS },
+    //         }
+    //     },
+    // });
 
 }

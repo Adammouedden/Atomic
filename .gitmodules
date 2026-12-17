@@ -1,0 +1,9 @@
+[submodule "libraries/implot"]
+	path = libraries/implot
+	url = https://github.com/epezent/implot.git
+[submodule "libraries/imgui"]
+	path = libraries/imgui
+	url = https://github.com/ocornut/imgui.git
+[submodule "libraries/glfw"]
+	path = libraries/glfw
+	url = https://github.com/glfw/glfw.git

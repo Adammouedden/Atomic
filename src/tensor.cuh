@@ -10,7 +10,7 @@ class Tensor
 
         Tensor(int size)
         {
-            cudaError_t err = cudaMalloc((void**)&data, size * sizeof(float));  
+            cudaError_t err = cudaMallocManaged((void**)&data, size * sizeof(float)); // managed: one pointer valid on host + device  
             if (err != cudaSuccess) 
             {
                 // Use %s for the message and %d if you also want the numeric error code
@@ -18,6 +18,10 @@ class Tensor
             }   
     
             this->size = size;
+        }
+
+        void free_memory(){
+            cudaFree(data);
         }
 };
 
@@ -35,10 +39,3 @@ __device__ void display(Tensor test)
     printf("]\n");
 
 }
-
-// int main()
-// {
-//     Tensor test = Tensor(2);
-//     display(test);
-
-// }
