@@ -59,4 +59,5 @@ src/neural_network : src/neural_network.cu \
     libraries/imgui/backends/imgui_impl_glfw.h \
     libraries/imgui/backends/imgui_impl_opengl3.h \
     libraries/implot/implot.h \
-    libraries/glfw/include/GLFW/glfw3.h
+    libraries/glfw/include/GLFW/glfw3.h \
+    src/data_generation.cuh
